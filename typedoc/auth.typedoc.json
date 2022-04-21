@@ -1,0 +1,15 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPointStrategy": "Packages",
+  "entryPoints": ["../packages/hasura-auth-js"],
+  "exclude": "*.(spec|test).tsx?",
+  "sort": ["source-order"],
+  "json": "./output/auth.json",
+  "name": "Auth",
+  "readme": "none",
+  "githubPages": false,
+  "cleanOutputDir": false,
+  "excludeInternal": true,
+  "excludePrivate": true,
+  "excludeExternals": true
+}

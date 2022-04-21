@@ -4,8 +4,7 @@
   "entryPoints": [
     "../packages/nhost-js",
     "../packages/hasura-auth-js",
-    "../packages/hasura-storage-js",
-    "../packages/core"
+    "../packages/hasura-storage-js"
   ],
   "exclude": "*.(spec|test).tsx?",
   "sort": ["source-order"],
