@@ -5,9 +5,12 @@ import { defineConfig } from 'vite'
 import dts from 'vite-plugin-dts'
 import tsconfigPaths from 'vite-tsconfig-paths'
 
-import baseConfig from './vite.config.base'
+import baseLibConfig from './vite.lib.config'
 
 const PWD = process.env.PWD
+const pkg = require(path.join(PWD, 'package.json'))
+
+const deps = [...Object.keys(Object.assign({}, pkg.peerDependencies))]
 
 export default defineConfig({
   plugins: [
@@ -24,11 +27,15 @@ export default defineConfig({
     })
   ],
   build: {
-    ...(baseConfig.build || {}),
+    ...(baseLibConfig.build || {}),
     outDir: 'umd',
     lib: {
-      ...(baseConfig.build?.lib || {}),
+      ...(baseLibConfig.build?.lib || {}),
       formats: ['umd']
+    },
+    rollupOptions: {
+      ...(baseLibConfig.build?.rollupOptions || {}),
+      external: (id) => deps.some((dep) => id.startsWith(dep))
     }
   }
 })
