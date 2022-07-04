@@ -38,6 +38,11 @@ export const signUpWebauthnHandler: RequestHandler<
   const { body } = req;
   const { email, options } = body;
 
+  // check if email already in use by some other user
+  if (await getUserByEmail(email)) {
+    return sendError(res, 'email-already-in-use');
+  }
+
   const user = await createUserAndSendVerificationEmail(email, options);
 
   if (ENV.AUTH_EMAIL_SIGNIN_EMAIL_VERIFIED_REQUIRED && !user.emailVerified) {
@@ -50,8 +55,8 @@ export const signUpWebauthnHandler: RequestHandler<
     })
     .then((gqlres) => gqlres.authUserAuthenticators);
 
-  if (userAuthenticators.length && !req.auth) {
-    return sendError(res, 'unauthenticated-user');
+  if (userAuthenticators.length) {
+    return sendError(res, 'invalid-sign-in-method');
   }
 
   const registrationOptions = generateRegistrationOptions({
@@ -102,6 +107,10 @@ export const signUpVerifyWebauthnHandler: RequestHandler<
 
   if (!user) {
     return sendError(res, 'user-not-found');
+  }
+
+  if (ENV.AUTH_EMAIL_SIGNIN_EMAIL_VERIFIED_REQUIRED && !user.emailVerified) {
+    return sendError(res, 'unverified-user');
   }
 
   const expectedChallenge = await gqlSdk
