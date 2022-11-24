@@ -9,19 +9,21 @@ import { useCurrentWorkspaceAndApplication } from '@/hooks/useCurrentWorkspaceAn
 import { Alert } from '@/ui/Alert';
 import ActivityIndicator from '@/ui/v2/ActivityIndicator';
 import Button from '@/ui/v2/Button';
+import { toastStyleProps } from '@/utils/settings/settingsConstants';
 import {
   useGetRolesQuery,
   useUpdateAppMutation,
 } from '@/utils/__generated__/graphql';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { FormProvider, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 
 export interface CreateRoleFormProps
   extends Pick<BaseRoleFormProps, 'onCancel'> {
   /**
    * Function to be called when the form is submitted.
    */
-  onSubmit?: () => Promise<void>;
+  onSubmit?: (values: BaseRoleFormValues) => Promise<void>;
 }
 
 export default function CreateRoleForm({
@@ -55,6 +57,7 @@ export default function CreateRoleForm({
   if (getRolesError) {
     throw getRolesError;
   }
+
   const { setError } = form;
 
   async function handleSubmit(values: BaseRoleFormValues) {
@@ -69,7 +72,7 @@ export default function CreateRoleForm({
 
     const newRoles = `${existingRoles},${values.roleName}`;
 
-    await updateApp({
+    const updateAppPromise = updateApp({
       variables: {
         id: currentApplication?.id,
         app: {
@@ -78,7 +81,17 @@ export default function CreateRoleForm({
       },
     });
 
-    onSubmit?.();
+    await toast.promise(
+      updateAppPromise,
+      {
+        loading: 'Creating role...',
+        success: 'Role has been created successfully.',
+        error: 'An error occurred while creating the role.',
+      },
+      toastStyleProps,
+    );
+
+    onSubmit?.(values);
   }
 
   return (
