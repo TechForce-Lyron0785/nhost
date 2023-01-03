@@ -36,6 +36,7 @@ export const theme = createTheme({
   palette: {
     primary: {
       light: '#ebf3ff',
+      // light: 'rgba(56, 136, 255, 0.2)',
       main: '#0052cd',
       dark: '#063799',
     },
@@ -65,6 +66,10 @@ export const theme = createTheme({
       700: '#21324b',
       800: '#0e1827',
       900: '#000000',
+    },
+    background: {
+      default: '#0E1116',
+      paper: '#0D0D0D',
     },
   },
   breakpoints: {
