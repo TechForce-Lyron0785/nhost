@@ -7,7 +7,10 @@ import BaseSecretForm, {
 } from '@/components/settings/secrets/BaseSecretForm';
 import { useCurrentWorkspaceAndApplication } from '@/hooks/useCurrentWorkspaceAndApplication';
 import { getToastStyleProps } from '@/utils/settings/settingsConstants';
-import { useInsertSecretMutation } from '@/utils/__generated__/graphql';
+import {
+  GetSecretsDocument,
+  useInsertSecretMutation,
+} from '@/utils/__generated__/graphql';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { FormProvider, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -34,7 +37,9 @@ export default function CreateSecretForm({
   });
 
   const { currentApplication } = useCurrentWorkspaceAndApplication();
-  const [insertSecret] = useInsertSecretMutation();
+  const [insertSecret] = useInsertSecretMutation({
+    refetchQueries: [GetSecretsDocument],
+  });
 
   async function handleSubmit({ name, value }: BaseSecretFormValues) {
     const insertSecretPromise = insertSecret({
@@ -47,17 +52,24 @@ export default function CreateSecretForm({
       },
     });
 
-    await toast.promise(
-      insertSecretPromise,
-      {
-        loading: 'Creating secret...',
-        success: 'Secret has been created successfully.',
-        error: 'An error occurred while creating the secret.',
-      },
-      getToastStyleProps(),
-    );
+    try {
+      await toast.promise(
+        insertSecretPromise,
+        {
+          loading: 'Creating secret...',
+          success: 'Secret has been created successfully.',
+          error: (arg: Error) =>
+            arg?.message
+              ? `Error: ${arg?.message}`
+              : 'An error occurred while creating the secret.',
+        },
+        getToastStyleProps(),
+      );
 
-    onSubmit?.();
+      onSubmit?.();
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   return (
