@@ -1,10 +1,10 @@
 import Form from '@/components/common/Form';
+import NavLink from '@/components/common/NavLink';
 import UnauthenticatedLayout from '@/components/layout/UnauthenticatedLayout';
 import Box from '@/ui/v2/Box';
 import Button from '@/ui/v2/Button';
 import Divider from '@/ui/v2/Divider';
 import Input, { inputClasses } from '@/ui/v2/Input';
-import Link from '@/ui/v2/Link';
 import Text from '@/ui/v2/Text';
 import { getToastStyleProps } from '@/utils/settings/settingsConstants';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -94,10 +94,7 @@ export default function EmailSignUpPage() {
               {...register('displayName')}
               id="displayName"
               placeholder="Name"
-              inputProps={{
-                min: 2,
-                max: 128,
-              }}
+              inputProps={{ min: 2, max: 128 }}
               spellCheck="false"
               autoCapitalize="none"
               type="text"
@@ -114,10 +111,7 @@ export default function EmailSignUpPage() {
               {...register('email')}
               id="email"
               placeholder="Email"
-              inputProps={{
-                min: 2,
-                max: 128,
-              }}
+              inputProps={{ min: 2, max: 128 }}
               spellCheck="false"
               autoCapitalize="none"
               type="email"
@@ -132,10 +126,7 @@ export default function EmailSignUpPage() {
               {...register('password')}
               id="password"
               placeholder="Password"
-              inputProps={{
-                min: 2,
-                max: 128,
-              }}
+              inputProps={{ min: 2, max: 128 }}
               spellCheck="false"
               autoCapitalize="none"
               type="password"
@@ -158,9 +149,9 @@ export default function EmailSignUpPage() {
 
             <Text color="secondary" className="text-center">
               or{' '}
-              <Link color="white" className="font-semibold" href="/signup">
+              <NavLink color="white" className="font-semibold" href="/signup">
                 sign up with GitHub
-              </Link>
+              </NavLink>
             </Text>
           </Form>
         </FormProvider>
@@ -169,7 +160,7 @@ export default function EmailSignUpPage() {
 
         <Text color="secondary" className="text-center text-sm">
           By clicking continue, you agree to our{' '}
-          <Link
+          <NavLink
             href="https://nhost.io/legal/terms-of-service"
             target="_blank"
             rel="noopener noreferrer"
@@ -177,9 +168,9 @@ export default function EmailSignUpPage() {
             color="white"
           >
             Terms of Service
-          </Link>{' '}
+          </NavLink>{' '}
           and{' '}
-          <Link
+          <NavLink
             href="https://nhost.io/legal/privacy-policy"
             target="_blank"
             rel="noopener noreferrer"
@@ -187,15 +178,15 @@ export default function EmailSignUpPage() {
             color="white"
           >
             Privacy Policy
-          </Link>
+          </NavLink>
         </Text>
       </Box>
 
       <Text color="secondary" className="text-center text-lg">
         Already have an account?{' '}
-        <Link href="/signin" color="White">
+        <NavLink href="/signin" color="white">
           Sign in
-        </Link>
+        </NavLink>
       </Text>
     </>
   );
