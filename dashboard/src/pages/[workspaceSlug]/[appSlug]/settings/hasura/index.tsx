@@ -6,7 +6,7 @@ import { ActivityIndicator } from '@/ui/v2/ActivityIndicator';
 import { useGetHasuraSettingsQuery } from '@/utils/__generated__/graphql';
 import type { ReactElement } from 'react';
 
-export default function SettingsAuthenticationPage() {
+export default function HasuraSettingsPage() {
   const { currentProject } = useCurrentWorkspaceAndProject();
 
   const { loading, error } = useGetHasuraSettingsQuery({
@@ -38,6 +38,6 @@ export default function SettingsAuthenticationPage() {
   );
 }
 
-SettingsAuthenticationPage.getLayout = function getLayout(page: ReactElement) {
+HasuraSettingsPage.getLayout = function getLayout(page: ReactElement) {
   return <SettingsLayout>{page}</SettingsLayout>;
 };
