@@ -58,9 +58,7 @@ export default function HasuraConsoleSettings() {
     throw error;
   }
 
-  const handleHasuraConsoleChange = async (
-    formValues: HasuraConsoleFormValues,
-  ) => {
+  async function handleSubmit(formValues: HasuraConsoleFormValues) {
     const updateConfigPromise = updateConfig({
       variables: {
         appId: currentProject.id,
@@ -92,14 +90,14 @@ export default function HasuraConsoleSettings() {
     } catch {
       // Note: The toast will handle the error.
     }
-  };
+  }
 
   return (
     <FormProvider {...form}>
-      <Form onSubmit={handleHasuraConsoleChange}>
+      <Form onSubmit={handleSubmit}>
         <SettingsContainer
           title="Hasura Console"
-          description="Enable or disable the Hasura Console."
+          description="Enable or disable the Hasura Console. This will enable or disable the Hasura Console on the dashboard as well."
           slotProps={{
             submitButton: {
               disabled: !form.formState.isDirty || maintenanceActive,
