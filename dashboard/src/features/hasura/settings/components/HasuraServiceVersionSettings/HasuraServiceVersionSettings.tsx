@@ -143,6 +143,7 @@ export default function HasuraServiceVersionSettings() {
             }}
             fullWidth
             className="lg:col-span-2"
+            aria-label="Hasura Service Version"
             options={availableVersions}
             error={!!formState.errors?.version?.message}
             helperText={formState.errors?.version?.message}
