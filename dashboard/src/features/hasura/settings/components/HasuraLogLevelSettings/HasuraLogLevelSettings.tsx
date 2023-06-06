@@ -39,7 +39,7 @@ export default function HasuraLogLevelSettings() {
 
   const { data, loading, error } = useGetHasuraSettingsQuery({
     variables: { appId: currentProject?.id },
-    fetchPolicy: 'cache-only',
+    fetchPolicy: 'cache-first',
   });
 
   const { level } = data?.config?.hasura.logs || {};
