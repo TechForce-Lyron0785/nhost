@@ -48,7 +48,7 @@ export default function HasuraConsoleSettings() {
     return (
       <ActivityIndicator
         delay={1000}
-        label="Loading Console settings..."
+        label="Loading Hasura Console settings..."
         className="justify-center"
       />
     );
@@ -58,7 +58,9 @@ export default function HasuraConsoleSettings() {
     throw error;
   }
 
-  const handleConsoleChange = async (formValues: HasuraConsoleFormValues) => {
+  const handleHasuraConsoleChange = async (
+    formValues: HasuraConsoleFormValues,
+  ) => {
     const updateConfigPromise = updateConfig({
       variables: {
         appId: currentProject.id,
@@ -76,10 +78,10 @@ export default function HasuraConsoleSettings() {
       await toast.promise(
         updateConfigPromise,
         {
-          loading: `Console settings are being updated...`,
-          success: `Console settings have been updated successfully.`,
+          loading: `Hasura Console settings are being updated...`,
+          success: `Hasura Console settings have been updated successfully.`,
           error: getServerError(
-            `An error occurred while trying to update console settings.`,
+            `An error occurred while trying to update Hasura Console settings.`,
           ),
         },
         getToastStyleProps(),
@@ -94,7 +96,7 @@ export default function HasuraConsoleSettings() {
 
   return (
     <FormProvider {...form}>
-      <Form onSubmit={handleConsoleChange}>
+      <Form onSubmit={handleHasuraConsoleChange}>
         <SettingsContainer
           title="Hasura Console"
           description="Enable or disable the Hasura Console."
