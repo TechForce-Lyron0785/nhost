@@ -31,7 +31,7 @@ export default function SignInWithSecurityKey() {
   const handleSignIn = async (e: FormEvent) => {
     e.preventDefault()
 
-    const { session, error } = await nhost.auth.signIn({
+    const { error } = await nhost.auth.signIn({
       email,
       securityKey: true
     })
