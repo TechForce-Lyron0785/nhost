@@ -18,7 +18,6 @@ import { toast } from 'react-hot-toast';
 import * as Yup from 'yup';
 
 const validationSchema = Yup.object({
-  // TODO validate FQDN
   auth_fqdn: Yup.string().required(),
 });
 
@@ -145,7 +144,6 @@ export default function AuthDomain() {
                 recordType="CNAME"
                 hostname={auth_fqdn}
                 value={`${currentProject.subdomain}.auth.${currentProject.region.domain}.nhost.run.`}
-                // value="lb.eu-central-1.nhost.run."
                 onHostNameVerified={() => setIsVerified(true)}
               />
             </div>
