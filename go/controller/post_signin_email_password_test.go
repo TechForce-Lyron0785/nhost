@@ -54,6 +54,7 @@ func getSigninUser(userID uuid.UUID) sql.AuthUser {
 	}
 }
 
+//nolint:dupl
 func TestPostSigninEmailPassword(t *testing.T) { //nolint:maintidx,gocognit,cyclop
 	t.Parallel()
 
@@ -93,6 +94,8 @@ func TestPostSigninEmailPassword(t *testing.T) { //nolint:maintidx,gocognit,cycl
 						UserID:           userID,
 						RefreshTokenHash: pgtype.Text{}, //nolint:exhaustruct
 						ExpiresAt:        sql.TimestampTz(time.Now().Add(30 * 24 * time.Hour)),
+						Type:             sql.RefreshTokenTypeRegular,
+						Metadata:         nil,
 					}),
 				).Return(uuid.New(), nil)
 
@@ -146,6 +149,114 @@ func TestPostSigninEmailPassword(t *testing.T) { //nolint:maintidx,gocognit,cycl
 					"https://hasura.io/jwt/claims": map[string]any{
 						"x-hasura-allowed-roles":    []any{"user", "me"},
 						"x-hasura-default-role":     "user",
+						"x-hasura-user-id":          "db477732-48fa-4289-b694-2886a646b6eb",
+						"x-hasura-user-isAnonymous": "false",
+					},
+					"iat": float64(time.Now().Unix()),
+					"iss": "hasura-auth",
+					"sub": "db477732-48fa-4289-b694-2886a646b6eb",
+				},
+				Signature: []byte{},
+				Valid:     true,
+			},
+		},
+
+		{
+			name:   "with custom claims",
+			config: getConfig,
+			db: func(ctrl *gomock.Controller) controller.DBClient {
+				mock := mock.NewMockDBClient(ctrl)
+
+				mock.EXPECT().GetUserByEmail(
+					gomock.Any(), sql.Text("jane@acme.com"),
+				).Return(getSigninUser(userID), nil)
+
+				mock.EXPECT().GetUserRoles(
+					gomock.Any(), userID,
+				).Return([]sql.AuthUserRole{
+					{UserID: userID, Role: "user"}, //nolint:exhaustruct
+					{UserID: userID, Role: "me"},   //nolint:exhaustruct
+				}, nil)
+
+				mock.EXPECT().InsertRefreshtoken(
+					gomock.Any(),
+					cmpDBParams(sql.InsertRefreshtokenParams{
+						UserID:           userID,
+						RefreshTokenHash: pgtype.Text{}, //nolint:exhaustruct
+						ExpiresAt:        sql.TimestampTz(time.Now().Add(30 * 24 * time.Hour)),
+						Type:             sql.RefreshTokenTypeRegular,
+						Metadata:         nil,
+					}),
+				).Return(uuid.New(), nil)
+
+				mock.EXPECT().UpdateUserLastSeen(
+					gomock.Any(), userID,
+				).Return(sql.TimestampTz(time.Now()), nil)
+
+				return mock
+			},
+			customClaimer: func(ctrl *gomock.Controller) controller.CustomClaimer {
+				mock := mock.NewMockCustomClaimer(ctrl)
+				mock.EXPECT().GetClaims(
+					gomock.Any(),
+					"db477732-48fa-4289-b694-2886a646b6eb",
+				).Return(map[string]any{
+					"claim1":      "value1",
+					"claim2":      "value2",
+					"claimArray":  []any{"value1", "value2"},
+					"claimObject": map[string]any{"key1": "value1", "key2": "value2"},
+					"claimNil":    nil,
+				}, nil)
+				return mock
+			},
+			hibp:    mock.NewMockHIBPClient,
+			emailer: mock.NewMockEmailer,
+			request: api.PostSigninEmailPasswordRequestObject{
+				Body: &api.PostSigninEmailPasswordJSONRequestBody{
+					Email:    "jane@acme.com",
+					Password: "password",
+				},
+			},
+			expectedResponse: api.PostSigninEmailPassword200JSONResponse{
+				Mfa: nil,
+				Session: &api.Session{
+					AccessToken:          "",
+					AccessTokenExpiresIn: time.Now().Add(900 * time.Second).Unix(),
+					RefreshToken:         "1fb17604-86c7-444e-b337-09a644465f2d",
+					User: &api.User{
+						AvatarUrl:           "",
+						CreatedAt:           time.Now(),
+						DefaultRole:         "user",
+						DisplayName:         "Jane Doe",
+						Email:               "jane@acme.com",
+						EmailVerified:       true,
+						Id:                  "db477732-48fa-4289-b694-2886a646b6eb",
+						IsAnonymous:         false,
+						Locale:              "en",
+						Metadata:            map[string]any{},
+						PhoneNumber:         "",
+						PhoneNumberVerified: false,
+						Roles:               []string{"user", "me"},
+					},
+				},
+			},
+			expectedJWT: &jwt.Token{
+				Raw:    "",
+				Method: jwt.SigningMethodHS256,
+				Header: map[string]any{
+					"alg": "HS256",
+					"typ": "JWT",
+				},
+				Claims: jwt.MapClaims{
+					"exp": float64(time.Now().Add(900 * time.Second).Unix()),
+					"https://hasura.io/jwt/claims": map[string]any{
+						"x-hasura-allowed-roles":    []any{"user", "me"},
+						"x-hasura-default-role":     "user",
+						"x-hasura-claim1":           "value1",
+						"x-hasura-claim2":           "value2",
+						"x-hasura-claimarray":       `{"value1","value2"}`,
+						"x-hasura-claimnil":         "null",
+						"x-hasura-claimobject":      `{"key1":"value1","key2":"value2"}`,
 						"x-hasura-user-id":          "db477732-48fa-4289-b694-2886a646b6eb",
 						"x-hasura-user-isAnonymous": "false",
 					},
@@ -302,6 +413,8 @@ func TestPostSigninEmailPassword(t *testing.T) { //nolint:maintidx,gocognit,cycl
 						UserID:           userID,
 						RefreshTokenHash: pgtype.Text{}, //nolint:exhaustruct
 						ExpiresAt:        sql.TimestampTz(time.Now().Add(30 * 24 * time.Hour)),
+						Type:             sql.RefreshTokenTypeRegular,
+						Metadata:         nil,
 					}),
 				).Return(uuid.New(), nil)
 
