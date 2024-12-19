@@ -12,10 +12,6 @@ import { useMemo } from 'react';
 
 type Project = GetProjectQuery['apps'][0];
 
-interface UseProjectOptions {
-  poll?: boolean;
-}
-
 export interface UseProjectReturnType {
   project: Project;
   loading?: boolean;
@@ -23,9 +19,7 @@ export interface UseProjectReturnType {
   refetch: (variables?: any) => Promise<any>;
 }
 
-export default function useProject({
-  poll = false,
-}: UseProjectOptions = {}): UseProjectReturnType {
+export default function useProject(): UseProjectReturnType {
   const {
     query: { appSubdomain },
     isReady: isRouterReady,
@@ -46,7 +40,7 @@ export default function useProject({
   );
 
   const { data, isLoading, refetch, error } = useQuery(
-    ['currentProject', appSubdomain as string],
+    ['project', appSubdomain as string],
     async () => {
       const response = await client.graphql.request<{
         apps: ProjectFragment[];
@@ -57,11 +51,6 @@ export default function useProject({
     },
     {
       enabled: shouldFetchProject,
-      keepPreviousData: true,
-      refetchInterval: poll ? 10000 : false,
-      refetchOnWindowFocus: true,
-      staleTime: 1000 * 60 * 5, // 1 minutes
-      cacheTime: 1000 * 60 * 6, //
     },
   );
 
