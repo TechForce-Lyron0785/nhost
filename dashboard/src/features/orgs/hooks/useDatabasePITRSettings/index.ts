@@ -1,1 +1,1 @@
-export { default as useDatabasePITRSettings } from './useUpdateDatabasePITRConfig';
+export { default as useDatabasePiTRSettings } from './useDatabasePiTRSettings';
