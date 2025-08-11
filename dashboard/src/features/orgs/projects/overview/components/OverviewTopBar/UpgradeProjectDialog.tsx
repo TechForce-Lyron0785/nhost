@@ -1,19 +1,20 @@
 import { OpenTransferDialogButton } from '@/components/common/OpenTransferDialogButton';
-import { TransferOrUpgradeProjectDialog } from '@/features/orgs/components/common/TransferOrUpgradeProjectDialog';
-import { useCallback, useState } from 'react';
+import { useCurrentOrg } from '@/features/orgs/projects/hooks/useCurrentOrg';
+import { useRouter } from 'next/router';
 
 function UpgradeProjectDialog() {
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const { org } = useCurrentOrg();
 
-  const handleDialogOpen = useCallback(() => setOpen(true), []);
+  function handleClick() {
+    router.push(`/orgs/${org?.slug}/billing`);
+  }
+
   return (
-    <>
-      <OpenTransferDialogButton
-        buttonText="Upgrade project"
-        onClick={handleDialogOpen}
-      />
-      <TransferOrUpgradeProjectDialog open={open} setOpen={setOpen} isUpgrade />
-    </>
+    <OpenTransferDialogButton
+      buttonText="Upgrade to Pro"
+      onClick={handleClick}
+    />
   );
 }
 
