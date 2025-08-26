@@ -154,7 +154,7 @@ export default function AzureADProviderSettings() {
       <Form onSubmit={handleSubmit}>
         <SettingsContainer
           title="Azure AD"
-          description="Allow users to sign in with Azure AD."
+          description="⚠️ Azure AD is deprecated in favor of Entra ID. Please use Entra ID for new configurations."
           slotProps={{
             submitButton: {
               disabled: !formState.isDirty || maintenanceActive,
