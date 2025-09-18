@@ -55,60 +55,41 @@ object_relationships:
 insert_permissions:
   - role: user
     permission:
-      check: {}
+      check:
+        bucket_id:
+          _eq: personal
       set:
-        uploaded_by_user_id: x-hasura-User-Id
+        uploaded_by_user_id: X-Hasura-User-Id
       columns:
-        - bucket_id
         - id
-        - mime_type
+        - bucket_id
         - name
         - size
-        - uploaded_by_user_id
-    comment: ""
+        - mime_type
 select_permissions:
   - role: user
     permission:
       columns:
-        - is_uploaded
-        - size
-        - metadata
-        - bucket_id
-        - etag
-        - mime_type
-        - name
+        - id
         - created_at
         - updated_at
-        - id
-        - uploaded_by_user_id
-      filter:
-        uploaded_by_user_id:
-          _eq: X-Hasura-User-Id
-    comment: ""
-update_permissions:
-  - role: user
-    permission:
-      columns:
-        - is_uploaded
-        - size
-        - metadata
         - bucket_id
-        - etag
-        - mime_type
         - name
-        - created_at
-        - updated_at
-        - id
+        - size
+        - mime_type
+        - etag
+        - is_uploaded
         - uploaded_by_user_id
+        - metadata
       filter:
-        uploaded_by_user_id:
-          _eq: X-Hasura-User-Id
-      check: {}
-    comment: ""
+        _and:
+          - bucket_id:
+              _eq: personal
+          - uploaded_by_user_id:
+              _eq: X-Hasura-User-Id
 delete_permissions:
   - role: user
     permission:
       filter:
         uploaded_by_user_id:
           _eq: X-Hasura-User-Id
-    comment: ""
