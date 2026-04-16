@@ -115,6 +115,106 @@ Every user also has an array of **allowed roles**. Allowed roles are roles that 
 
 GraphQL requests from unauthenticated users resolve permissions using the `public` role.
 
+## Rule editor
+
+When you configure permissions — whether on the **Database** page (table permissions) or the **Storage** page (file permissions) — selecting **With custom check** opens the rule editor. It lets you describe who can access which rows visually, instead of writing the permission JSON by hand.
+
+![Simple rule in the editor](/images/tutorials/todos-react-permissions-select.png)
+
+A new check starts out empty — click **Add check** to add your first rule.
+
+### Adding elements
+
+Click **Add** to open the picker. It offers three kinds of additions:
+
+- **Boolean operators** — `and`, `or`, `not`, or `exists`. Starts a new group you can fill with further checks.
+- **Columns** — every column on the current table. Adds a condition row (`column operator value`), defaulting to `_eq`.
+- **Relationships** — every relationship defined on the current table. Opens a nested area where you can write checks against the related table.
+
+![Add popover](/images/graphql/rule-editor-add.png)
+
+### Conditions
+
+Each condition row has three parts: **column**, **operator**, and **value**. The available operators depend on the column's type.
+
+| Column type | Operators |
+|---|---|
+| All columns | `_eq`, `_neq`, `_in`, `_nin`, `_gt`, `_lt`, `_gte`, `_lte`, `_is_null` |
+| All columns (compare to another column) | `_ceq`, `_cne`, `_cgt`, `_clt`, `_cgte`, `_clte` |
+| Text (`text`, `varchar`, `bpchar`) | plus `_like`, `_nlike`, `_ilike`, `_nilike`, `_similar`, `_nsimilar`, `_regex`, `_nregex`, `_iregex`, `_niregex` |
+| JSONB | plus `_contains`, `_contained_in`, `_has_key`, `_has_keys_any`, `_has_keys_all` |
+
+The **value** input adapts to the operator:
+
+- `_is_null` — a `true`/`false` select.
+- `_in` / `_nin` — a multi-select where you can pick a session variable or enter literal values.
+- `_ceq` / `_cne` / `_cgt` / `_clt` / `_cgte` / `_clte` — a column picker; the right-hand side is another column on the same table.
+- Everything else — a combobox listing the session variables available for your project (`X-Hasura-User-Id`, `X-Hasura-Role`, plus any custom claims you've defined under **Settings → Roles and Permissions → Permission Variables**). You can also type a literal value.
+
+### Groups and logical operators
+
+Every group has a badge in the top-left showing how its children combine. Click the badge to change it.
+
+| Badge | Meaning |
+|---|---|
+| Implicit | Children are combined with AND. Default for the root group. |
+| AND | All children must match. |
+| OR | At least one child must _match. |
+| NOT | The group's contents must not match. |
+
+Groups can contain other groups, relationships, exists blocks, or conditions. Nesting is unlimited.
+
+![Mixed AND/OR group](/images/graphql/rule-editor-groups.png)
+
+### Relationships
+
+Picking a **Relationship** from the Add popover lets you write checks against the related table. You can keep picking relationships to go further — each one steps one relationship deeper in the schema.
+
+For example, to express "the current user is a member of the file's community" starting from `storage.files`:
+
+1. Pick relationship `community_files`. You can now add checks on `community_files`.
+2. Pick relationship `community`. You can now add checks on `communities`.
+3. Pick relationship `community_member`. You can now add checks on `community_members`.
+4. Add a condition: `user_id` `_eq` `X-Hasura-User-Id`.
+
+![Nested relationship traversal](/images/graphql/rule-editor-relationship.png)
+
+This produces the following JSON:
+
+```json
+{
+  "community": {
+    "community_member": {
+      "user_id": {
+        "_eq": "X-Hasura-User-Id"
+      }
+    }
+  }
+}
+```
+
+### Exists
+
+Picking **exists** from the Add popover lets you check against any table in your database, not just ones reachable through a relationship. You pick the schema and table, then add conditions the same way as anywhere else.
+
+![Exists block](/images/graphql/rule-editor-exists.png)
+
+### JSON output
+
+The editor produces a JSON permission expression. Each element maps directly:
+
+| Editor element | JSON |
+|---|---|
+| Group with AND | `{"_and": [child1, child2, ...]}` |
+| Group with OR | `{"_or": [child1, child2, ...]}` |
+| Group with NOT | `{"_not": child}` |
+| Implicit group | Children merged into the parent object |
+| Condition | `{"<column>": {"<operator>": <value>}}` |
+| Relationship | `{"<relationship>": <child>}` |
+| Exists | `{"_exists": {"_table": {"schema": "...", "name": "..."}, "_where": <where>}}` |
+
+Any rule written as JSON — for example in a migration — can be rebuilt element-by-element in the editor, and vice versa.
+
 ## Insert Permissions
 
 ![Insert permissions](/images/tutorials/todos-react-permissions-insert.png)
