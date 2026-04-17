@@ -86,7 +86,6 @@ function serializeNode(node: RuleNode): Record<string, unknown> {
   if (node.operator === '_implicit') {
     return ruleNodesToPermission(node.children);
   }
-
   const childObjects = node.children.map(serializeNode);
 
   if (node.operator === '_not') {

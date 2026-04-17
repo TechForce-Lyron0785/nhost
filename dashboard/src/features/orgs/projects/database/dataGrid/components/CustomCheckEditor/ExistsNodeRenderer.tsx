@@ -4,9 +4,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { cn } from '@/lib/utils';
 import GroupNodeRenderer from './GroupNodeRenderer';
 import TableComboBox from './TableComboBox';
-import useCustomCheckEditor, {
-  CustomCheckEditorContext,
-} from './useCustomCheckEditor';
+import { CustomCheckEditorContext } from './useCustomCheckEditor';
 
 interface ExistsNodeRendererProps {
   name: string;
@@ -19,21 +17,17 @@ export default function ExistsNodeRenderer({
   onRemove,
   depth = 0,
 }: ExistsNodeRendererProps) {
-  const { disabled: editorDisabled } = useCustomCheckEditor();
   const { setValue } = useFormContext();
 
   const schema: string = useWatch({ name: `${name}.schema` }) ?? '';
   const table: string = useWatch({ name: `${name}.table` }) ?? '';
 
-  const hasTable = Boolean(schema && table);
-
   const contextValue = useMemo(
     () => ({
-      disabled: editorDisabled || !hasTable,
       schema,
       table,
     }),
-    [editorDisabled, hasTable, schema, table],
+    [schema, table],
   );
 
   function handleTableChange(value: { schema: string; table: string }) {
@@ -57,9 +51,8 @@ export default function ExistsNodeRenderer({
         <button
           type="button"
           onClick={onRemove}
-          disabled={editorDisabled}
           aria-label="Delete exists"
-          className="absolute top-2 right-2 rounded p-0.5 opacity-50 hover:opacity-100 disabled:pointer-events-none disabled:opacity-30"
+          className="absolute top-2 right-2 rounded p-0.5 opacity-50 hover:opacity-100"
         >
           <X className="h-4 w-4" />
         </button>
@@ -70,7 +63,6 @@ export default function ExistsNodeRenderer({
         <TableComboBox
           schema={schema}
           table={table}
-          disabled={editorDisabled}
           onChange={handleTableChange}
         />
       </div>

@@ -26,14 +26,12 @@ interface RelationshipComboBoxProps {
   name: string;
   relationship: string;
   onChange: (value: { name: string; schema: string; table: string }) => void;
-  disabled?: boolean;
 }
 
 export default function RelationshipComboBox({
   name,
   relationship,
   onChange,
-  disabled,
 }: RelationshipComboBoxProps) {
   const [open, setOpen] = useState(false);
   const { control } = useFormContext();
@@ -91,7 +89,6 @@ export default function RelationshipComboBox({
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger asChild>
                 <Button
-                  disabled={disabled}
                   variant="outline"
                   role="combobox"
                   aria-expanded={open}

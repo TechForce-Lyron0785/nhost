@@ -82,7 +82,6 @@ describe('ConditionValue', () => {
     mockUseCustomCheckEditor.mockReturnValue({
       schema: 'public',
       table: 'users',
-      disabled: false,
     });
 
     mockUseProject.mockReturnValue({
