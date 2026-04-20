@@ -1,3 +1,9 @@
+## [@nhost/nhost-js@4.7.1] - 2026-04-20
+
+### ⚙️ Miscellaneous Tasks
+
+- *(nixops)* Bump nhost cli (#4173)
+
 ## [@nhost/nhost-js@4.7.0] - 2026-04-20
 
 ### 🚀 Features
